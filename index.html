@@ -376,7 +376,7 @@ async function renderView(mode){
     <p class="small">5점 = 매우 그렇다·매우 만족. 긍정률 = 4~5점 비율. '해당 없음'은 평균에서 빠집니다.</p>
     ${isAdmin ? `<div class="card" style="margin-top:22px">
       <h2>감사 이벤트 추첨 대상자</h2>
-      <p class="hint">개인정보 동의 후 연락처를 남긴 응답 <b>${rows.filter(r => r.answers.c1==='y' && r.answers.c2_name).length}건</b>. 성함·연락처는 관리자 화면에서만 보여요.</p>
+      <p class="hint">개인정보 동의 후 연락처를 남긴 응답 <b>${rows.filter(r => r.answers.c1==='y' && r.answers.c2_name).length}건</b>. 성함·연락처는 응답 CSV(관리자·스태프)와 이 추첨 대상자 CSV에 들어가요.</p>
       <button class="btn" style="width:100%" id="csvC">추첨 대상자 CSV 내려받기</button>
       <button class="staffbtn" id="purgeBtn">연락처만 파기 (응답 내용은 유지)</button>
       <p class="small" style="margin-top:8px">기념품 발송·수령 확인 후 1개월 이내에 '연락처만 파기'를 눌러 주세요.</p>
@@ -410,7 +410,7 @@ async function renderView(mode){
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff'+lines], {type:'text/csv;charset=utf-8'}));
     a.download = name+'_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
   };
-  $('#csv').onclick = () => toCsv(rows, isAdmin ? Q : PUBLIC_Q, 'dagam_통합만족도');
+  $('#csv').onclick = () => toCsv(rows, Q, 'dagam_통합만족도');
   if(isAdmin){
     $('#csvC').onclick = () => {
       const list = rows.filter(r => r.answers.c1==='y' && r.answers.c2_name);
