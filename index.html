@@ -290,11 +290,25 @@ function go(d){
   idx++; renderQ();
 }
 
+/* ---------- 설문 마감 ---------- */
+const CLOSE_AT = new Date('2026-12-02T23:59:59+09:00');
+const isClosed = () => Date.now() > CLOSE_AT.getTime();
+function showClosed(){
+  $('#nav').style.display='none'; $('#progWrap').style.visibility='hidden'; $('#step').textContent='';
+  $('#app').innerHTML = `<div class="card" style="text-align:center;padding:36px 22px">
+    <div style="font-size:44px;line-height:1;margin-bottom:12px">🌿</div>
+    <h1 style="margin-bottom:10px">설문이 종료되었습니다</h1>
+    <p style="margin:0">웰니스 학습라운지 다감 만족도 조사는<br>2026년 12월 2일(수)에 마감되었습니다.</p>
+    <p class="small" style="margin-top:14px">참여해 주신 모든 분께 감사드립니다.</p>
+  </div>`;
+}
+
 async function submit(){
   if(sending) return; sending = true; $('#next').disabled = true; $('#next').textContent='보내는 중…';
   cleanup(); A.v = SURVEY_VER;
   try{
     const res = await rpc('dagam3_submit', {p_device: deviceId(), p_answers: A});
+    if(res && res.closed){ showClosed(); return; }
     save({code: res.code});
     if(!res.existing) sheetResponse(res.code);
     showDone(false);
@@ -436,6 +450,7 @@ const qs = location.search;
 if(qs.includes('reset')){ try{ localStorage.removeItem(LS_KEY); }catch(e){} location.replace(location.pathname); }
 else if(qs.includes('admin')) renderAdmin();
 else if(qs.includes('staff')) renderStaff();
+else if(isClosed()) showClosed();
 else { const s = store(); if(s.code) showDone(true); else renderIntro(); }
 </script>
 </body>
